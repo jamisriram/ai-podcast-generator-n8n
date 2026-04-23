@@ -1,0 +1,202 @@
+{
+  "name": "AI Podcast Generator app",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.body.text }}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "=You are a professional podcast script writer.\n\nWrite a conversational and engaging podcast script on the topic: {{ $json.body.text }}.\n\nKeep it around 2 minutes when spoken.\n\nUse a friendly and informative tone, as if talking directly to listeners.\n\nAvoid any headings, labels, or formatting. Output "
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        -480,
+        -544
+      ],
+      "id": "d0288a99-4ecc-41be-a697-d4dfb5ec72a1",
+      "name": "Podcast Script Generator"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-flash-lite-latest",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -408,
+        -320
+      ],
+      "id": "6a6e0113-49d0-44e3-953d-10bccf999301",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "MSxRp9ITKQqw5PpG",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.murf.ai/v1/speech/generate",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "api-key",
+              "value": "YOUR_API_KEY"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "text",
+              "value": "={{ $json.text }}"
+            },
+            {
+              "name": "voiceId",
+              "value": "Terrell"
+            },
+            {
+              "name": "locale",
+              "value": "en-US"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -128,
+        -544
+      ],
+      "id": "d057240e-a17c-4055-8b11-1cc76225785e",
+      "name": "MURF API"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.audioFile }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        96,
+        -544
+      ],
+      "id": "3d83c775-0711-48a4-ac8f-d2f83f851543",
+      "name": "Podcast Download"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "a49f3fc1-a152-46e1-bfa4-5aa7f6667eda",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -704,
+        -544
+      ],
+      "id": "2e8236d5-1c0a-441b-a32b-e6b3e9bb4109",
+      "name": "Webhook",
+      "webhookId": "a2d8471d-7e11-49ab-a488-cba59c36c64e"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        320,
+        -544
+      ],
+      "id": "8409ae33-d100-4c3f-bd63-c7186fc95204",
+      "name": "Respond to Webhook"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Podcast Script Generator",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Podcast Script Generator": {
+      "main": [
+        [
+          {
+            "node": "MURF API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MURF API": {
+      "main": [
+        [
+          {
+            "node": "Podcast Download",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Podcast Script Generator",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Podcast Download": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "8a413ea6-aefe-4860-a076-9796c205fd49",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ce7e887d67d58233dbccdd9f192a9d58fecd781df0921d94ecce585ca95ecdcf"
+  },
+  "id": "B976Q3KyhsDC5Ss7",
+  "tags": []
+}
